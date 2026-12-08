@@ -1,0 +1,11 @@
+'use strict';
+// Keep every entry, including repeats across sections, in the order of the supplied word list.
+const $=id=>document.getElementById(id);
+let position=0,revealed=false;
+for(const [group,label] of Object.entries(GROUPS)){const option=document.createElement('option');option.value=group;option.textContent=label;$('section').append(option)}
+function render(focus=false){const word=WORDS[position];revealed=false;$('polish').textContent=word.pl;$('english').textContent='';$('translation').hidden=true;$('prompt').hidden=false;$('reveal').textContent='Pokaż angielski';$('reveal').setAttribute('aria-expanded','false');$('section').value=word.group;$('counter').textContent='Fiszka '+(position+1)+' / '+WORDS.length;$('progress').style.width=((position+1)/WORDS.length*100)+'%';const section=WORDS.filter(w=>w.group===word.group),index=section.findIndex(w=>w.id===word.id);$('section-progress').textContent='6'+word.group+' · '+(index+1)+' z '+section.length+' haseł';$('previous').disabled=position===0;$('next').disabled=position===WORDS.length-1;$('last').textContent=position===WORDS.length-1?'To ostatnia fiszka — koniec działu 6G.':'';if(focus)$('polish').focus({preventScroll:true})}
+function reveal(){revealed=!revealed;$('translation').hidden=!revealed;$('prompt').hidden=revealed;$('english').textContent=revealed?WORDS[position].en:'';$('reveal').textContent=revealed?'Ukryj angielski':'Pokaż angielski';$('reveal').setAttribute('aria-expanded',String(revealed))}
+function move(direction){const next=position+direction;if(next<0||next>=WORDS.length)return;position=next;render(true)}
+$('reveal').onclick=reveal;$('previous').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('section').onchange=()=>{position=WORDS.findIndex(w=>w.group===$('section').value);render(true)};$('restart').onclick=()=>{position=0;render(true)};
+document.addEventListener('keydown',event=>{if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.repeat)return;if(event.target.closest('select,input,textarea,button,a'))return;if(event.key==='ArrowRight'){event.preventDefault();move(1)}else if(event.key==='ArrowLeft'){event.preventDefault();move(-1)}else if(event.code==='Space'){event.preventDefault();reveal()}});
+render();
